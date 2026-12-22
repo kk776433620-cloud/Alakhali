@@ -2,197 +2,220 @@ package com.alkhali.rehlat
 
 import android.app.Activity
 import android.os.Bundle
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
-import android.view.Gravity
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
-import android.animation.ValueAnimator
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.content.Context
-import android.content.SharedPreferences
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import kotlin.math.sin
+import android.graphics.Color
 
 class MainActivity : Activity() {
-    private lateinit var prefs: SharedPreferences
-    private lateinit var totalText: TextView
-    private lateinit var todayText: TextView
-    private lateinit var scene: WalkingScene
-    private var total = 0
-    private var today = 0
-    private val dayKey = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+    private lateinit var web: WebView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8, 25, 35)
-        window.navigationBarColor = Color.rgb(8, 25, 35)
-        prefs = getSharedPreferences("journey_progress", Context.MODE_PRIVATE)
-        total = prefs.getInt("total", 0)
-        val savedDay = prefs.getString("day", "")
-        today = if (savedDay == dayKey) prefs.getInt("today", 0) else 0
-        buildScreen()
+        window.statusBarColor = Color.rgb(8, 20, 28)
+        window.navigationBarColor = Color.rgb(8, 20, 28)
+        web = WebView(this)
+        web.setBackgroundColor(Color.rgb(8, 20, 28))
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.cacheMode = WebSettings.LOAD_DEFAULT
+        web.settings.loadsImagesAutomatically = true
+        web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        web.webChromeClient = WebChromeClient()
+        web.webViewClient = WebViewClient()
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        setContentView(web)
+        web.loadDataWithBaseURL("https://tevy.dev/", page, "text/html", "UTF-8", null)
     }
 
-    private fun buildScreen() {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(20, 16, 20, 18)
-            setBackgroundColor(Color.rgb(8, 25, 35))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-        val title = TextView(this).apply {
-            text = "رِحْلَةُ الاسْتِغْفَار"
-            textSize = 27f
-            setTextColor(Color.rgb(242, 211, 143))
-            gravity = Gravity.CENTER
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-        }
-        root.addView(title, LinearLayout.LayoutParams(-1, 58))
-        val subtitle = TextView(this).apply {
-            text = "خطوةٌ بعد خطوة… ولسانُك رطبٌ بذكر الله"
-            textSize = 15f
-            setTextColor(Color.rgb(211, 222, 220))
-            gravity = Gravity.CENTER
-        }
-        root.addView(subtitle, LinearLayout.LayoutParams(-1, 38))
-
-        scene = WalkingScene(this)
-        root.addView(scene, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        val stats = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(4, 8, 4, 8)
-        }
-        totalText = statBox("المجموع", total)
-        todayText = statBox("اليوم", today)
-        stats.addView(totalText, LinearLayout.LayoutParams(0, 64, 1f))
-        stats.addView(todayText, LinearLayout.LayoutParams(0, 64, 1f))
-        root.addView(stats, LinearLayout.LayoutParams(-1, 72))
-
-        val button = Button(this).apply {
-            text = "أستغفر الله وأتوب إليه"
-            textSize = 19f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(20, 111, 78))
-            setOnClickListener {
-                total += 1
-                today += 1
-                prefs.edit().putInt("total", total).putInt("today", today).putString("day", dayKey).apply()
-                updateStats()
-                scene.dropStone()
-            }
-        }
-        root.addView(button, LinearLayout.LayoutParams(-1, 62))
-        val note = TextView(this).apply {
-            text = "كل ضغطة تُسقط حجراً في المشهد كتذكير بصري، والقبول والثواب بيد الله."
-            textSize = 12f
-            setTextColor(Color.rgb(166, 187, 184))
-            gravity = Gravity.CENTER
-        }
-        root.addView(note, LinearLayout.LayoutParams(-1, 42))
-        setContentView(root)
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 
-    private fun statBox(label: String, value: Int): TextView = TextView(this).apply {
-        text = "$label\n$value"
-        textSize = 17f
-        gravity = Gravity.CENTER
-        setTextColor(Color.rgb(245, 221, 168))
-        setBackgroundColor(Color.rgb(18, 49, 54))
-    }
+    private val page = """
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#081820">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081820;color:#fff;font-family:Cairo,sans-serif}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;z-index:3;top:0;left:0;right:0;padding:22px 18px 12px;background:linear-gradient(180deg,rgba(3,14,21,.78),transparent);text-align:center;pointer-events:none}
+h1{font-size:25px;margin:0;color:#f1d69a;font-weight:800;text-shadow:0 2px 8px #000}
+.sub{font-size:12px;color:#d3dedb;margin-top:2px}
+.stats{position:absolute;z-index:3;top:105px;left:16px;right:16px;display:flex;gap:10px;justify-content:center;pointer-events:none}
+.stat{min-width:118px;padding:8px 14px;border:1px solid rgba(238,210,151,.25);border-radius:14px;background:rgba(7,28,34,.68);backdrop-filter:blur(8px);text-align:center}
+.stat b{display:block;font-size:22px;color:#f3d99e;line-height:1.2}.stat span{font-size:11px;color:#d4e0dc}
+.controls{position:absolute;z-index:4;bottom:0;left:0;right:0;padding:16px 18px 26px;background:linear-gradient(0deg,rgba(3,14,21,.94),transparent);text-align:center}
+button{width:100%;max-width:440px;border:0;border-radius:18px;padding:17px 12px;background:linear-gradient(135deg,#1b9666,#0b6547);color:white;font-family:inherit;font-size:19px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+button:active{transform:scale(.985);filter:brightness(1.12)}
+.note{font-size:10px;color:#b7c8c2;margin-top:8px}
+#loading{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;background:#081820;color:#f1d69a;font-size:16px;text-align:center;padding:30px}
+#error{display:none;color:#ffd1c7;font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="hud"><h1>رِحْلَةُ الاسْتِغْفَار</h1><div class="sub">خطوةٌ بعد خطوة… ولسانُك رطبٌ بذكر الله</div></div>
+<div class="stats">
+ <div class="stat"><b id="total">0</b><span>إجمالي الاستغفار</span></div>
+ <div class="stat"><b id="today">0</b><span>استغفار اليوم</span></div>
+</div>
+<div class="controls">
+ <button id="dhikr">أستغفر الله وأتوب إليه</button>
+ <div class="note">كل ضغطة تُسقط حصاة في المشهد كتذكير بصري، والقبول والثواب بيد الله.</div>
+ <div id="error"></div>
+</div>
+<div id="loading">جارٍ تحميل المشهد ثلاثي الأبعاد…</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    private fun updateStats() {
-        totalText.text = "المجموع\n$total"
-        todayText.text = "اليوم\n$today"
-    }
+const canvas=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x081820);
+scene.fog=new THREE.FogExp2(0x102b35,0.035);
+const camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,100);
+camera.position.set(0.15,1.55,5.6);
+camera.lookAt(0,1.0,0);
+
+scene.add(new THREE.HemisphereLight(0x9bbbd0,0x253321,2.0));
+const moonLight=new THREE.DirectionalLight(0xffdfad,3.0);
+moonLight.position.set(-3,7,4);moonLight.castShadow=true;
+moonLight.shadow.mapSize.set(1024,1024);scene.add(moonLight);
+const fill=new THREE.PointLight(0x4c9b9b,18,12);fill.position.set(3,2,3);scene.add(fill);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x263b32,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.03;ground.receiveShadow=true;scene.add(ground);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(2.8,60),new THREE.MeshStandardMaterial({color:0x625747,roughness:1}));
+path.rotation.x=-Math.PI/2;path.position.set(0,0.002,-8);path.receiveShadow=true;scene.add(path);
+
+function hill(x,z,sx,sy,sz,color){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshStandardMaterial({color,roughness:1}));
+ m.position.set(x,sy*.18,z);m.scale.set(sx,sy,sz);m.receiveShadow=true;scene.add(m);
+}
+hill(-7, -10,5,4,3,0x1b3436);hill(6,-12,6,5,4,0x1a3034);
+hill(-4,-22,8,7,5,0x142a31);hill(8,-25,9,8,6,0x14282e);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.42,32,32),new THREE.MeshBasicMaterial({color:0xffe8bd}));
+moon.position.set(3.2,5.4,-13);scene.add(moon);
+const moonGlow=new THREE.PointLight(0xffdca3,24,22);moonGlow.position.copy(moon.position);scene.add(moonGlow);
+
+const totalEl=document.getElementById('total'),todayEl=document.getElementById('today');
+const dateKey=new Date().toISOString().slice(0,10);
+let total=Number(localStorage.getItem('journey_total')||0);
+let today=localStorage.getItem('journey_day')===dateKey?Number(localStorage.getItem('journey_today')||0):0;
+totalEl.textContent=total;todayEl.textContent=today;
+
+const characterRoot=new THREE.Group();scene.add(characterRoot);
+let mixer=null,walkAction=null,loaded=false;
+const loader=new GLTFLoader();
+loader.load('https://tevy.dev/models/casual-walker/v1/lod0.glb',gltf=>{
+ const model=gltf.scene;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;}}});
+ model.scale.setScalar(1.0);
+ model.rotation.y=0;
+ characterRoot.add(model);
+ mixer=new THREE.AnimationMixer(model);
+ const walk=gltf.animations.find(a=>a.name.toLowerCase().includes('walk'))||gltf.animations[0];
+ if(walk){walkAction=mixer.clipAction(walk);walkAction.play();}
+ loaded=true;
+ document.getElementById('loading').style.display='none';
+ addBasket();
+},undefined,error=>{
+ document.getElementById('loading').innerHTML='تعذّر تحميل الشخصية ثلاثية الأبعاد.<br>تحقق من اتصال الإنترنت ثم أعد فتح التطبيق.';
+ document.getElementById('error').textContent='قد يتعذر عرض النموذج إذا كان مصدره غير متاح.';
+ document.getElementById('error').style.display='block';
+ console.error(error);
+});
+
+let basket=null;
+function addBasket(){
+ basket=new THREE.Group();
+ const wood=new THREE.MeshStandardMaterial({color:0x85532e,roughness:.9});
+ const dark=new THREE.MeshStandardMaterial({color:0x49301e,roughness:1});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.17,.34,16,1,true),wood);
+ body.position.set(.38,1.15,-.17);body.rotation.z=-.12;body.castShadow=true;basket.add(body);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.035,16),dark);
+ base.position.set(.38,.98,-.17);basket.add(base);
+ for(let i=0;i<9;i++){
+  const a=i*Math.PI*2/9;
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(.018,.34,.018),dark);
+  bar.position.set(.38+Math.cos(a)*.195,1.15,-.17+Math.sin(a)*.195);bar.rotation.y=-a;basket.add(bar);
+ }
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,8,24),wood);
+ rim.rotation.x=Math.PI/2;rim.position.set(.38,1.32,-.17);basket.add(rim);
+ characterRoot.add(basket);
+ for(let i=0;i<8;i++) addBasketStone(i);
+}
+const basketStones=[];
+function addBasketStone(i){
+ const mat=new THREE.MeshStandardMaterial({color:[0x817d73,0x9a9384,0x655f55][i%3],roughness:1});
+ const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.07,1),mat);
+ stone.scale.set(1.25,.75,1);stone.position.set(.28+(i%3)*.095,1.25+Math.floor(i/3)*.07,-.16+(i%2)*.08);
+ stone.rotation.set(i*.7,i*.9,i*.3);stone.castShadow=true;basket.add(stone);basketStones.push(stone);
 }
 
-private class WalkingScene(context: Context) : View(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var stones = 0
-    private var fall = 0f
-    private var walking = 0f
-    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 900
-        repeatCount = ValueAnimator.INFINITE
-        addUpdateListener { walking = it.animatedValue as Float; invalidate() }
-    }
+const fallen=[];
+function dropStone(){
+ if(!loaded||!basket)return;
+ total++;today++;
+ totalEl.textContent=total;todayEl.textContent=today;
+ localStorage.setItem('journey_total',String(total));
+ localStorage.setItem('journey_today',String(today));
+ localStorage.setItem('journey_day',dateKey);
+ const stone=basketStones.pop();
+ if(stone) basket.remove(stone);
+ const mat=new THREE.MeshStandardMaterial({color:0x8c877b,roughness:1});
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.075,1),mat);
+ rock.position.set(.4,1.32,-.17);rock.castShadow=true;scene.add(rock);
+ fallen.push({mesh:rock,velocity:0,done:false});
+}
+document.getElementById('dhikr').addEventListener('click',dropStone);
 
-    init { animator.start() }
-
-    fun dropStone() {
-        stones++
-        ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 520
-            interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener { fall = it.animatedValue as Float; invalidate() }
-            start()
-        }
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        val w = width.toFloat(); val h = height.toFloat()
-        paint.color = Color.rgb(11, 35, 48); canvas.drawRect(0f, 0f, w, h, paint)
-        paint.color = Color.rgb(241, 220, 166); canvas.drawCircle(w * .78f, h * .15f, 31f, paint)
-        paint.color = Color.rgb(11, 35, 48); canvas.drawCircle(w * .80f, h * .13f, 27f, paint)
-        paint.color = Color.rgb(28, 67, 69)
-        val hills = Path().apply { moveTo(0f,h*.63f); cubicTo(w*.25f,h*.42f,w*.45f,h*.66f,w*.65f,h*.52f); cubicTo(w*.82f,h*.4f,w*.9f,h*.56f,w,h*.48f); lineTo(w,h); lineTo(0f,h); close() }
-        canvas.drawPath(hills, paint)
-        paint.color = Color.rgb(48, 74, 66)
-        canvas.drawOval(w*.12f,h*.68f,w*.9f,h*.96f,paint)
-        val x = w*.48f
-        val y = h*.59f
-        val stride = sin(walking * Math.PI * 2).toFloat() * 9f
-        paint.color = Color.rgb(26, 29, 33)
-        canvas.drawCircle(x, y-58f, 17f, paint)
-        canvas.drawRoundRect(x-13f,y-42f,x+14f,y+12f,10f,10f,paint)
-        canvas.drawLine(x-5f,y+8f,x-22f+stride,y+48f,paint.apply { strokeWidth=9f; strokeCap=Paint.Cap.ROUND })
-        canvas.drawLine(x+5f,y+8f,x+23f-stride,y+48f,paint)
-        canvas.drawLine(x-7f,y-30f,x-32f,y-4f,paint)
-        canvas.drawLine(x+8f,y-30f,x+34f,y-6f,paint)
-        paint.color = Color.rgb(135, 91, 53)
-        canvas.drawRoundRect(x+20f,y-39f,x+76f,y-5f,8f,8f,paint)
-        paint.color = Color.rgb(57, 51, 45)
-        val visible = minOf(stones, 18)
-        for (i in 0 until visible) {
-            val sx = x + 26f + (i%6)*8f
-            val sy = y - 44f - (i/6)*9f
-            canvas.drawOval(sx,sy,sx+12f,sy+9f,paint)
-        }
-        if (stones > 0) {
-            paint.color = Color.rgb(95, 91, 82)
-            val landed = minOf(stones, 12)
-            for (i in 0 until landed) {
-                val sx = w*.22f + (i%6)*24f
-                val sy = h*.82f + (i/6)*17f
-                canvas.drawOval(sx,sy,sx+15f,sy+10f,paint)
-            }
-            if (fall < 1f) {
-                paint.color = Color.rgb(155, 145, 127)
-                val dx = x + 72f + fall*38f
-                val dy = y - 20f + fall*100f
-                canvas.drawOval(dx,dy,dx+16f,dy+13f,paint)
-            }
-        }
-        paint.color = Color.rgb(231, 213, 169)
-        paint.textSize = 14f
-        paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("رحلة الذكر", w/2f, h*.93f, paint)
-    }
-
-    override fun onDetachedFromWindow() {
-        animator.cancel()
-        super.onDetachedFromWindow()
-    }
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(mixer)mixer.update(dt);
+ characterRoot.position.z=-.12+Math.sin(clock.elapsedTime*.7)*.08;
+ characterRoot.position.y=Math.abs(Math.sin(clock.elapsedTime*7))*.018;
+ if(basket)basket.rotation.z=Math.sin(clock.elapsedTime*7)*.018;
+ for(const item of fallen){
+  if(!item.done){
+   item.velocity+=9.8*dt;
+   item.mesh.position.y-=item.velocity*dt;
+   item.mesh.rotation.x+=dt*3;item.mesh.rotation.z+=dt*2;
+   if(item.mesh.position.y<=.09){item.mesh.position.y=.09;item.done=true;}
+  }
+ }
+ while(fallen.length>80){const old=fallen.shift();scene.remove(old.mesh);old.mesh.geometry.dispose();old.mesh.material.dispose();}
+ renderer.render(scene,camera);
+}
+animate();
+window.addEventListener('resize',()=>{
+ camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+</body>
+</html>
+    """.trimIndent()
 }
