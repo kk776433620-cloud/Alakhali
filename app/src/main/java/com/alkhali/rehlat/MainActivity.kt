@@ -140,11 +140,39 @@ loader.load('https://tevy.dev/models/casual-walker/v1/lod0.glb',gltf=>{
  document.getElementById('loading').style.display='none';
  addBasket();
 },undefined,error=>{
- document.getElementById('loading').innerHTML='تعذّر تحميل الشخصية ثلاثية الأبعاد.<br>تحقق من اتصال الإنترنت ثم أعد فتح التطبيق.';
- document.getElementById('error').textContent='قد يتعذر عرض النموذج إذا كان مصدره غير متاح.';
- document.getElementById('error').style.display='block';
- console.error(error);
+ console.warn('Remote GLB unavailable; using built-in 3D character.',error);
+ makeFallbackCharacter();
+ loaded=true;
+ document.getElementById('loading').style.display='none';
+ document.getElementById('error').style.display='none';
+ addBasket();
 });
+
+function makeFallbackCharacter(){
+ const skin=new THREE.MeshStandardMaterial({color:0xb87950,roughness:.85});
+ const cloth=new THREE.MeshStandardMaterial({color:0x263d50,roughness:.9});
+ const trousers=new THREE.MeshStandardMaterial({color:0x202b30,roughness:1});
+ const shoes=new THREE.MeshStandardMaterial({color:0x171b1d,roughness:1});
+ const hair=new THREE.MeshStandardMaterial({color:0x171311,roughness:1});
+ function part(geometry,material,x,y,z,sx=1,sy=1,sz=1){
+  const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;characterRoot.add(m);return m;
+ }
+ // A complete locally-generated 3D walker, so the scene never stays on a loading screen.
+ part(new THREE.SphereGeometry(.19,24,20),skin,0,1.63,0,1,.95,.9);
+ part(new THREE.SphereGeometry(.195,24,20),hair,0,1.77,-.015,1,.62,.95);
+ part(new THREE.BoxGeometry(.08,.12,.08),skin,0,1.40,0);
+ part(new THREE.CapsuleGeometry(.24,.43,6,12),cloth,0,1.10,0,1,.95,.72);
+ part(new THREE.CapsuleGeometry(.105,.48,5,10),trousers,-.12,.55,0,.9,1,.9);
+ part(new THREE.CapsuleGeometry(.105,.48,5,10),trousers,.12,.55,0,.9,1,.9);
+ part(new THREE.BoxGeometry(.17,.10,.29),shoes,-.12,.25,.045);
+ part(new THREE.BoxGeometry(.17,.10,.29),shoes,.12,.25,.045);
+ const armL=part(new THREE.CapsuleGeometry(.075,.43,5,10),cloth,-.29,1.12,0,1,1,1);
+ const armR=part(new THREE.CapsuleGeometry(.075,.43,5,10),cloth,.29,1.12,0,1,1,1);
+ armL.rotation.z=-.22;armR.rotation.z=.22;
+ part(new THREE.SphereGeometry(.07,16,12),skin,-.32,.88,.015);
+ part(new THREE.SphereGeometry(.07,16,12),skin,.32,.88,.015);
+}
+
 
 let basket=null;
 function addBasket(){
