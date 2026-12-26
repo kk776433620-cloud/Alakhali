@@ -39,12 +39,12 @@ class MainActivity : Activity() {
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .head{position:absolute;top:17px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 8px #000}
 .head h1{margin:0;color:#f1d69a;font-size:25px}.head small{color:#e1e9df}
-.stats{position:absolute;top:91px;left:0;right:0;display:flex;justify-content:center;gap:9px;pointer-events:none}
-.stat{background:#102a32dd;border:1px solid #b99a5b77;border-radius:14px;padding:7px 15px;text-align:center;min-width:112px;backdrop-filter:blur(5px)}
-.stat b{display:block;color:#f3d99e;font-size:21px}.stat span{font-size:11px;color:#d4e0dc}
+.stats{position:absolute;top:91px;left:10px;right:10px;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.stat{background:#102a32eF;border:1px solid #b99a5b77;border-radius:14px;padding:8px 7px;text-align:center;flex:1;max-width:145px;min-width:0;backdrop-filter:blur(5px)}
+.stat b{display:block;color:#f3d99e;font-size:clamp(17px,4.8vw,22px)}.stat span{font-size:clamp(9px,2.6vw,11px);color:#d4e0dc}
 .controls{position:absolute;bottom:0;left:0;right:0;padding:18px 18px 26px;text-align:center;background:linear-gradient(0deg,#030e15f2,transparent)}
 button{width:100%;max-width:440px;border:1px solid #c6a55e;border-radius:18px;padding:16px;background:linear-gradient(135deg,#1b9666,#0b6547);color:white;font-size:19px;font-weight:800;font-family:inherit;box-shadow:0 7px 24px #0007}
-.note{font-size:11px;color:#d0ddd5;margin-top:8px}
+.note{font-size:11px;color:#d0ddd5;margin-top:8px}.goal{max-width:440px;margin:0 auto 13px;text-align:right;color:#f1d69a;font-size:12px}.track{height:7px;border-radius:8px;background:#ffffff30;margin-top:6px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#e7c36f,#f6e3a9);border-radius:8px;transition:width .25s}.subnote{font-size:10px;color:#c5d3cc;margin-top:5px}button:active{transform:scale(.985)}button:focus-visible{outline:3px solid #f3d99e;outline-offset:3px}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:#081820;color:#f1d69a;font-size:16px}
 </style>
 </head>
@@ -52,12 +52,12 @@ button{width:100%;max-width:440px;border:1px solid #c6a55e;border-radius:18px;pa
 <canvas id="scene"></canvas>
 <div class="head"><h1>رِحْلَةُ الاسْتِغْفَار</h1><small>خطوة بعد خطوة… ولسانك رطب بذكر الله</small></div>
 <div class="stats"><div class="stat"><b id="total">0</b><span>إجمالي الاستغفار</span></div><div class="stat"><b id="today">0</b><span>استغفار اليوم</span></div><div class="stat"><b id="load">24</b><span>الحصى المتبقية</span></div></div>
-<div class="controls"><button id="dhikr">أستغفر الله وأتوب إليه</button><div class="note">مع كل استغفارة تسقط حصاة من الحمل • يعمل دون إنترنت</div></div>
+<div class="controls"><div class="goal"><div><span>هدف اليوم</span> <b id="goalText">0 / 100</b></div><div class="track"><div class="fill" id="goalFill"></div></div></div><button id="dhikr" aria-label="سجّل استغفارة">أستغفر الله وأتوب إليه</button><div class="note">مع كل استغفارة تسقط حصاة من الحمل</div><div class="subnote">تقدمك محفوظ على هذا الجهاز • يعمل دون إنترنت</div></div>
 <div id="loading">جارٍ تجهيز الرحلة ثلاثية الأبعاد…</div>
 <script type="module">
 import * as THREE from './three.module.js';
 const canvas=document.getElementById('scene');
-const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+let renderer;\ntry{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});}catch(e){document.getElementById('loading').textContent='هذا الجهاز لا يدعم عرض المشهد ثلاثي الأبعاد. حدّث Android System WebView ثم أعد المحاولة.';throw e;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
@@ -126,12 +126,12 @@ function updateStats(){document.getElementById('total').textContent=total.toLoca
 function refreshDay(){const currentDay=new Date().toLocaleDateString('en-CA');if(currentDay!==day){day=currentDay;today=0;localStorage.rehlatDay=day;localStorage.rehlatToday='0';updateStats()}}
 updateStats();
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();const swing=Math.sin(t*4.2)*.42;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.65;rightArm.rotation.x=swing*.65;person.position.y=Math.abs(Math.sin(t*4.2))*.035;person.position.z=.2+Math.sin(t*.55)*.08;person.rotation.y=Math.sin(t*.55)*.035;
+let animationFrame=0;\nfunction animate(){animationFrame=requestAnimationFrame(animate);if(document.hidden)return;const t=clock.getElapsedTime();const swing=Math.sin(t*4.2)*.42;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.65;rightArm.rotation.x=swing*.65;person.position.y=Math.abs(Math.sin(t*4.2))*.035;person.position.z=.2+Math.sin(t*.55)*.08;person.rotation.y=Math.sin(t*.55)*.035;
 for(let i=fallen.length-1;i>=0;i--){const o=fallen[i];o.velocity.y-=.012;o.mesh.position.add(o.velocity);o.mesh.rotation.x+=.08;o.mesh.rotation.z+=.05;if(o.mesh.position.y<.12){o.mesh.position.y=.12;o.velocity.set(0,0,0);o.done=true}if(o.done)o.age++;if(o.age>180){scene.remove(o.mesh);fallen.splice(i,1)}}
 renderer.render(scene,camera)}
 animate();
 document.getElementById('loading').style.display='none';
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))});
-document.getElementById('dhikr').addEventListener('click',()=>{refreshDay();total++;today++;localStorage.rehlatTotal=total;localStorage.rehlatToday=today;localStorage.rehlatDay=day;if(count>0){const mesh=stones.pop();count--;basket.remove(mesh);scene.add(mesh);mesh.position.set(person.position.x+.42,1.8,person.position.z-.3);fallen.push({mesh:mesh,velocity:new THREE.Vector3(.28,.12,.48),age:0,done:false})}else{const pebble=addMesh(new THREE.DodecahedronGeometry(.12,0),stoneMat[total%3],scene,.42,1.8,0);fallen.push({mesh:pebble,velocity:new THREE.Vector3(.28,.12,.48),age:0,done:false})}updateStats()});
+document.getElementById('dhikr').addEventListener('click',()=>{refreshDay();total++;today++;try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}localStorage.rehlatTotal=total;localStorage.rehlatToday=today;localStorage.rehlatDay=day;if(count>0){const mesh=stones.pop();count--;basket.remove(mesh);scene.add(mesh);mesh.position.set(person.position.x+.42,1.8,person.position.z-.3);fallen.push({mesh:mesh,velocity:new THREE.Vector3(.28,.12,.48),age:0,done:false})}else{const pebble=addMesh(new THREE.DodecahedronGeometry(.12,0),stoneMat[total%3],scene,.42,1.8,0);fallen.push({mesh:pebble,velocity:new THREE.Vector3(.28,.12,.48),age:0,done:false})}updateStats()});
 </script></body></html>"""
 }
