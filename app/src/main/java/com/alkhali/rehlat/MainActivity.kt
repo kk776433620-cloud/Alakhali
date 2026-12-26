@@ -1,4 +1,5 @@
 package com.alkhali.rehlat
+
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
@@ -6,10 +7,109 @@ import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebSettings
-class MainActivity:Activity(){
- private lateinit var web:WebView
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=Color.rgb(8,20,28);window.navigationBarColor=Color.rgb(8,20,28);web=WebView(this);web.setBackgroundColor(Color.rgb(8,24,32));web.settings.javaScriptEnabled=true;web.settings.domStorageEnabled=true;web.settings.cacheMode=WebSettings.LOAD_CACHE_ELSE_NETWORK;web.webViewClient=WebViewClient();web.overScrollMode=View.OVER_SCROLL_NEVER;setContentView(web);web.loadDataWithBaseURL("file:///android_asset/",page,"text/html","UTF-8",null)}
- private val page="""<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081820;color:white;font-family:system-ui,sans-serif}canvas{position:absolute;width:100%;height:100%}.head{position:absolute;top:18px;left:0;right:0;text-align:center}.head h1{margin:0;color:#f1d69a;font-size:25px}.head small{color:#c9d8d2}.stats{position:absolute;top:100px;left:0;right:0;display:flex;justify-content:center;gap:10px}.stat{background:#102a32dd;border:1px solid #b99a5b66;border-radius:14px;padding:8px 18px;text-align:center;min-width:120px}.stat b{display:block;color:#f3d99e;font-size:22px}.stat span{font-size:12px;color:#d4e0dc}.controls{position:absolute;bottom:0;left:0;right:0;padding:18px 18px 28px;text-align:center;background:linear-gradient(0deg,#030e15ee,transparent)}button{width:100%;max-width:440px;border:0;border-radius:18px;padding:17px;background:linear-gradient(135deg,#1b9666,#0b6547);color:white;font-size:19px;font-weight:800;font-family:inherit}.note{font-size:11px;color:#b7c8c2;margin-top:8px}</style><canvas id="c"></canvas><div class="head"><h1>رِحْلَةُ الاسْتِغْفَار</h1><small>خطوة بعد خطوة… ولسانك رطب بذكر الله</small></div><div class="stats"><div class="stat"><b id="total">0</b><span>إجمالي الاستغفار</span></div><div class="stat"><b id="today">0</b><span>استغفار اليوم</span></div></div><div class="controls"><button id="dhikr">أستغفر الله وأتوب إليه</button><div class="note">كل ضغطة تُسقط حصاة. يعمل التطبيق دون إنترنت.</div></div>
-<script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d');let w,h,d=1,t=0,rocks=[];function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();let day=new Date().toLocaleDateString('en-CA'),total=+(localStorage.jtotal||0),today=localStorage.jday===day?+(localStorage.jtoday||0):0;function stats(){document.getElementById('total').textContent=total;document.getElementById('today').textContent=today}stats();function oval(a,b,rx,ry,col){x.fillStyle=col;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()}function draw(){x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#07151e');g.addColorStop(.65,'#1b393e');g.addColorStop(1,'#344238');x.fillStyle=g;x.fillRect(0,0,w,h);oval(w*.78,h*.2,25,25,'#f3dfb2');for(let j=0;j<3;j++){x.beginPath();let base=h*(.57+j*.07);x.moveTo(0,base);for(let a=0;a<=w+10;a+=15)x.lineTo(a,base-Math.sin(a*.009+j*2)*h*.045-Math.sin(a*.02+j)*h*.018);x.lineTo(w,h);x.lineTo(0,h);x.fillStyle=['#1a3033','#172b2c','#26352d'][j];x.fill()}x.beginPath();x.moveTo(w*.43,h*.56);x.lineTo(w*.57,h*.56);x.lineTo(w*.95,h);x.lineTo(w*.05,h);x.fillStyle='#625744';x.fill();let a=w/2,b=h*.62,p=Math.sin(t*5)*12;oval(a,b+100,53,11,'#0005');x.lineCap='round';x.lineWidth=15;x.strokeStyle='#27323a';x.beginPath();x.moveTo(a-10,b+45);x.lineTo(a-12+p,b+88);x.moveTo(a+10,b+45);x.lineTo(a+12-p,b+88);x.stroke();x.lineWidth=10;x.strokeStyle='#151b20';x.beginPath();x.moveTo(a-12+p,b+88);x.lineTo(a-23+p,b+91);x.moveTo(a+12-p,b+88);x.lineTo(a+23-p,b+91);x.stroke();let body=x.createLinearGradient(a-28,0,a+28,0);body.addColorStop(0,'#172c3b');body.addColorStop(.5,'#647789');body.addColorStop(1,'#172633');x.fillStyle=body;x.beginPath();x.roundRect(a-27,b-13,54,65,14);x.fill();x.fillStyle='#ae7655';x.fillRect(a-7,b-25,14,15);let f=x.createRadialGradient(a-8,b-48,2,a,b-43,23);f.addColorStop(0,'#e2aa7b');f.addColorStop(1,'#81533e');x.fillStyle=f;x.beginPath();x.ellipse(a,b-47,19,23,0,0,7);x.fill();x.fillStyle='#171614';x.beginPath();x.arc(a,b-55,19,Math.PI,Math.PI*2);x.fill();x.save();x.translate(a+34,b-2);x.rotate(-.08);let basket=x.createLinearGradient(-12,0,22,0);basket.addColorStop(0,'#4a2d1a');basket.addColorStop(.5,'#a36c38');basket.addColorStop(1,'#4d301d');x.fillStyle=basket;x.fillRect(-15,-10,32,45);x.strokeStyle='#d09a58';x.lineWidth=3;x.strokeRect(-15,-12,32,5);for(let i=0;i<Math.max(0,7-rocks.length);i++)oval(-8+i%3*9,-14-Math.floor(i/3)*5,5,4,'#9b9788');x.restore();rocks.forEach(r=>{r.y=Math.min(h*.91,r.y+r.v);r.v+=.3;oval(r.x,r.y,8,6,'#898477')});t+=.025;requestAnimationFrame(draw)}draw();document.getElementById('dhikr').onclick=()=>{total++;today++;localStorage.jtotal=total;localStorage.jtoday=today;localStorage.jday=day;stats();rocks.push({x:w/2+35,y:h*.62+12,v:1});if(rocks.length>60)rocks.shift()}})();</script></html>"""
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(8, 20, 28)
+        window.navigationBarColor = Color.rgb(8, 20, 28)
+        web = WebView(this)
+        web.setBackgroundColor(Color.rgb(8, 24, 32))
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = true
+        web.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+        web.webViewClient = WebViewClient()
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        setContentView(web)
+        web.loadDataWithBaseURL("file:///android_asset/", page, "text/html", "UTF-8", null)
+    }
+
+    private val page = """<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081820;color:#fff;font-family:system-ui,sans-serif}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.head{position:absolute;top:17px;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 2px 8px #000}
+.head h1{margin:0;color:#f1d69a;font-size:25px}.head small{color:#e1e9df}
+.stats{position:absolute;top:91px;left:0;right:0;display:flex;justify-content:center;gap:9px;pointer-events:none}
+.stat{background:#102a32dd;border:1px solid #b99a5b77;border-radius:14px;padding:7px 15px;text-align:center;min-width:112px;backdrop-filter:blur(5px)}
+.stat b{display:block;color:#f3d99e;font-size:21px}.stat span{font-size:11px;color:#d4e0dc}
+.controls{position:absolute;bottom:0;left:0;right:0;padding:18px 18px 26px;text-align:center;background:linear-gradient(0deg,#030e15f2,transparent)}
+button{width:100%;max-width:440px;border:1px solid #c6a55e;border-radius:18px;padding:16px;background:linear-gradient(135deg,#1b9666,#0b6547);color:white;font-size:19px;font-weight:800;font-family:inherit;box-shadow:0 7px 24px #0007}
+.note{font-size:11px;color:#d0ddd5;margin-top:8px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#081820;color:#f1d69a;font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="head"><h1>رِحْلَةُ الاسْتِغْفَار</h1><small>خطوة بعد خطوة… ولسانك رطب بذكر الله</small></div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>إجمالي الاستغفار</span></div><div class="stat"><b id="today">0</b><span>استغفار اليوم</span></div><div class="stat"><b id="load">24</b><span>الحصى المتبقية</span></div></div>
+<div class="controls"><button id="dhikr">أستغفر الله وأتوب إليه</button><div class="note">مع كل استغفارة تسقط حصاة من الحمل • يعمل دون إنترنت</div></div>
+<div id="loading">جارٍ تجهيز الرحلة ثلاثية الأبعاد…</div>
+<script type="module">
+import * as THREE from './three.module.js';
+const canvas=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb8b8);
+scene.fog=new THREE.Fog(0x9bb8b8,13,32);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);
+camera.position.set(0,3.5,8.6);camera.lookAt(0,1.25,0);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x4a4935,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b5,3.1);sun.position.set(-4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-8;sun.shadow.camera.right=8;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;scene.add(sun);
+function mat(color,roughness){return new THREE.MeshStandardMaterial({color:color,roughness:roughness===undefined?.82:roughness})}
+function addMesh(geo,material,parent,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const ground=addMesh(new THREE.PlaneGeometry(100,100),mat(0x53634b),scene,0,-.08,0);ground.rotation.x=-Math.PI/2;
+const path=addMesh(new THREE.PlaneGeometry(3.1,55),mat(0x9b8662),scene,0,-.045,-7);path.rotation.x=-Math.PI/2;
+for(let i=0;i<18;i++){let side=i%2?1:-1;let rock=addMesh(new THREE.DodecahedronGeometry(.35+Math.random()*.5,0),mat(i%2?0x6b715e:0x777766),scene,side*(2.2+Math.random()*3),.1,-13+Math.random()*23);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.scale.y=.45}
+for(let i=0;i<9;i++){let m=addMesh(new THREE.ConeGeometry(2+Math.random()*2,3+Math.random()*3,5),mat(i%2?0x657d76:0x71877c),scene,(i-4)*4,1.2,-17-Math.random()*4);m.rotation.z=(Math.random()-.5)*.25}
+const sunBall=addMesh(new THREE.SphereGeometry(.48,24,16),new THREE.MeshBasicMaterial({color:0xffe6b2}),scene,3.5,5,-18);
+const person=new THREE.Group();scene.add(person);person.position.set(0,0,.2);
+const skin=mat(0xb77d59),shirt=mat(0x344b5b),pants=mat(0x202b32),boots=mat(0x171d20),hair=mat(0x171716),strap=mat(0x4b3020),basketMat=mat(0x8c6035);
+const torso=addMesh(new THREE.CapsuleGeometry(.34,.62,5,10),shirt,person,0,1.48,0);
+const neck=addMesh(new THREE.CylinderGeometry(.11,.13,.18,12),skin,person,0,1.98,0);
+const head=addMesh(new THREE.SphereGeometry(.27,24,18),skin,person,0,2.27,0);
+addMesh(new THREE.SphereGeometry(.275,20,12,0,Math.PI*2,0,Math.PI*.55),hair,person,0,2.36,-.015);
+const face=addMesh(new THREE.BoxGeometry(.18,.055,.018),mat(0x34251e),person,0,2.24,.252);
+const leftLeg=new THREE.Group();leftLeg.position.set(-.16,1.13,0);person.add(leftLeg);
+const rightLeg=new THREE.Group();rightLeg.position.set(.16,1.13,0);person.add(rightLeg);
+for(const leg of [leftLeg,rightLeg]){addMesh(new THREE.CylinderGeometry(.105,.13,.67,12),pants,leg,0,-.36,0);addMesh(new THREE.BoxGeometry(.2,.13,.34),boots,leg,0,-.72,.09)}
+const leftArm=new THREE.Group();leftArm.position.set(-.39,1.78,0);person.add(leftArm);
+const rightArm=new THREE.Group();rightArm.position.set(.39,1.78,0);person.add(rightArm);
+for(const arm of [leftArm,rightArm]){addMesh(new THREE.CylinderGeometry(.09,.12,.58,12),shirt,arm,0,-.27,0);addMesh(new THREE.SphereGeometry(.105,12,10),skin,arm,0,-.59,.015)}
+const basket=new THREE.Group();basket.position.set(.35,1.55,-.28);person.add(basket);
+const pack=addMesh(new THREE.CylinderGeometry(.32,.38,.55,12,1,true),basketMat,basket,0,0,0);pack.rotation.z=-.08;
+addMesh(new THREE.TorusGeometry(.32,.045,8,20),mat(0xc79a58),basket,0,.28,0);
+const stones=[];
+const stoneMat=[mat(0x99958a),mat(0x777a73),mat(0xb1a58d)];
+for(let i=0;i<24;i++){const s=addMesh(new THREE.DodecahedronGeometry(.12,0),stoneMat[i%3],basket,(Math.random()-.5)*.48,.34+Math.floor(i/8)*.1,(Math.random()-.5)*.34);s.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);stones.push(s)}
+const fallen=[];
+let total=+(localStorage.rehlatTotal||0);
+let day=new Date().toLocaleDateString('en-CA');
+let today=localStorage.rehlatDay===day?+(localStorage.rehlatToday||0):0;
+let count=stones.length;
+function updateStats(){document.getElementById('total').textContent=total.toLocaleString('en-US');document.getElementById('today').textContent=today.toLocaleString('en-US');document.getElementById('load').textContent=count}
+updateStats();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();const swing=Math.sin(t*4.2)*.42;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.65;rightArm.rotation.x=swing*.65;person.position.y=Math.abs(Math.sin(t*4.2))*.035;person.position.z=.2+Math.sin(t*.55)*.08;person.rotation.y=Math.sin(t*.55)*.035;
+for(let i=fallen.length-1;i>=0;i--){const o=fallen[i];o.velocity.y-=.012;o.mesh.position.add(o.velocity);o.mesh.rotation.x+=.08;o.mesh.rotation.z+=.05;if(o.mesh.position.y<.12){o.mesh.position.y=.12;o.velocity.set(0,0,0);o.done=true}if(o.done)o.age++;if(o.age>180){scene.remove(o.mesh);fallen.splice(i,1)}}
+renderer.render(scene,camera)}
+animate();
+document.getElementById('loading').style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))});
+document.getElementById('dhikr').addEventListener('click',()=>{total++;today++;localStorage.rehlatTotal=total;localStorage.rehlatToday=today;localStorage.rehlatDay=day;if(count>0){const mesh=stones.pop();count--;basket.remove(mesh);scene.add(mesh);mesh.position.set(person.position.x+.42,1.8,person.position.z-.3);fallen.push({mesh:mesh,velocity:new THREE.Vector3(.28,.12,.48),age:0,done:false})}else{const pebble=addMesh(new THREE.DodecahedronGeometry(.12,0),stoneMat[total%3],scene,.42,1.8,0);fallen.push({mesh:pebble,velocity:new THREE.Vector3(.28,.12,.48),age:0,done:false})}updateStats()});
+</script></body></html>"""
 }
