@@ -57,7 +57,8 @@ button{width:100%;max-width:440px;border:1px solid #c6a55e;border-radius:18px;pa
 <script type="module">
 import * as THREE from './three.module.js';
 const canvas=document.getElementById('scene');
-let renderer;\ntry{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});}catch(e){document.getElementById('loading').textContent='هذا الجهاز لا يدعم عرض المشهد ثلاثي الأبعاد. حدّث Android System WebView ثم أعد المحاولة.';throw e;}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});}catch(e){document.getElementById('loading').textContent='هذا الجهاز لا يدعم عرض المشهد ثلاثي الأبعاد. حدّث Android System WebView ثم أعد المحاولة.';throw e;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
@@ -126,7 +127,8 @@ function updateStats(){document.getElementById('total').textContent=total.toLoca
 function refreshDay(){const currentDay=new Date().toLocaleDateString('en-CA');if(currentDay!==day){day=currentDay;today=0;localStorage.rehlatDay=day;localStorage.rehlatToday='0';updateStats()}}
 updateStats();
 const clock=new THREE.Clock();
-let animationFrame=0;\nfunction animate(){animationFrame=requestAnimationFrame(animate);if(document.hidden)return;const t=clock.getElapsedTime();const swing=Math.sin(t*4.2)*.42;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.65;rightArm.rotation.x=swing*.65;person.position.y=Math.abs(Math.sin(t*4.2))*.035;person.position.z=.2+Math.sin(t*.55)*.08;person.rotation.y=Math.sin(t*.55)*.035;
+let animationFrame=0;
+function animate(){animationFrame=requestAnimationFrame(animate);if(document.hidden)return;const t=clock.getElapsedTime();const swing=Math.sin(t*4.2)*.42;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.65;rightArm.rotation.x=swing*.65;person.position.y=Math.abs(Math.sin(t*4.2))*.035;person.position.z=.2+Math.sin(t*.55)*.08;person.rotation.y=Math.sin(t*.55)*.035;
 for(let i=fallen.length-1;i>=0;i--){const o=fallen[i];o.velocity.y-=.012;o.mesh.position.add(o.velocity);o.mesh.rotation.x+=.08;o.mesh.rotation.z+=.05;if(o.mesh.position.y<.12){o.mesh.position.y=.12;o.velocity.set(0,0,0);o.done=true}if(o.done)o.age++;if(o.age>180){scene.remove(o.mesh);fallen.splice(i,1)}}
 renderer.render(scene,camera)}
 animate();
