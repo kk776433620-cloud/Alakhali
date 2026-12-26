@@ -123,9 +123,11 @@ let total=+(localStorage.rehlatTotal||0);
 let day=new Date().toLocaleDateString('en-CA');
 let today=localStorage.rehlatDay===day?+(localStorage.rehlatToday||0):0;
 let count=stones.length;
-function updateStats(){document.getElementById('total').textContent=total.toLocaleString('en-US');document.getElementById('today').textContent=today.toLocaleString('en-US');document.getElementById('load').textContent=count}
+function updateStats(){document.getElementById('total').textContent=total.toLocaleString('en-US');document.getElementById('today').textContent=today.toLocaleString('en-US');document.getElementById('load').textContent=count;const goal=100;const progress=Math.min(100,Math.round(today/goal*100));document.getElementById('goalText').textContent=today.toLocaleString('en-US')+' / '+goal;document.getElementById('goalFill').style.width=progress+'%';document.getElementById('goalFill').setAttribute('aria-valuenow',progress);}
 function refreshDay(){const currentDay=new Date().toLocaleDateString('en-CA');if(currentDay!==day){day=currentDay;today=0;localStorage.rehlatDay=day;localStorage.rehlatToday='0';updateStats()}}
 updateStats();
+// تحديث اليوم تلقائياً عند العودة للتطبيق بعد منتصف الليل.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 const clock=new THREE.Clock();
 let animationFrame=0;
 function animate(){animationFrame=requestAnimationFrame(animate);if(document.hidden)return;const t=clock.getElapsedTime();const swing=Math.sin(t*4.2)*.42;leftLeg.rotation.x=swing;rightLeg.rotation.x=-swing;leftArm.rotation.x=-swing*.65;rightArm.rotation.x=swing*.65;person.position.y=Math.abs(Math.sin(t*4.2))*.035;person.position.z=.2+Math.sin(t*.55)*.08;person.rotation.y=Math.sin(t*.55)*.035;
